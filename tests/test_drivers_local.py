@@ -195,7 +195,12 @@ def test_blob_upload_stream_interrupted(container, binary_bytes):
     def _upload():
         container.upload_blob(filename=binary_bytes, blob_name=BLOB_NAME)
 
-    p = mp.Process(target=_upload)
+    # Python 3.14 changed the default multiprocessing start method on Linux
+    # from "fork" to "forkserver", which cannot pickle the local `_upload`
+    # closure below. Force "fork" explicitly so this test keeps working on
+    # both old and new Python versions (POSIX-only; this test is already
+    # skipped on Windows).
+    p = mp.get_context("fork").Process(target=_upload)
     p.start()
     time.sleep(0.01)
     os.kill(p.pid, 9)
