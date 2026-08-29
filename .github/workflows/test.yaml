@@ -21,18 +21,19 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # microsoft/minio/rackspace provider extras (azure==4.0.0,
+      # minio==4.0.0, rackspacesdk==0.7.5, openstacksdk<=0.17.2) are
+      # stale, unused by any current consumer, and out of scope for this
+      # ticket. minio and openstacksdk in particular hard-fail on import
+      # on any Python >= 3.10 with AttributeError: module 'collections'
+      # has no attribute 'MutableMapping' - a real break in those
+      # vendored SDKs themselves, unrelated to this package. They (and
+      # their driver test modules, plus test_drivers.py which loops over
+      # every provider) are excluded from both the install below and the
+      # test run - keep the two lists in sync if this ever changes.
       - name: Install cloudstorage
         run: |
           python -m pip install --upgrade pip
-          # amazon/digitalocean/google are actively maintained provider
-          # extras. microsoft/minio/rackspace are excluded here: their
-          # pinned SDKs (azure==4.0.0, minio==4.0.0, rackspacesdk==0.7.5,
-          # openstacksdk<=0.17.2) are stale, unused by any current
-          # consumer, and out of scope for this workflow. minio and
-          # openstacksdk (rackspace) in particular hard-fail on import on
-          # any Python >= 3.10 with AttributeError: module 'collections'
-          # has no attribute 'MutableMapping' - a real break in those
-          # vendored SDKs themselves, unrelated to this package.
           pip install -e ".[tests,local,amazon,digitalocean,google]"
 
       - name: Run tests
