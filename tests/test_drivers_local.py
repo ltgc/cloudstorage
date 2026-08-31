@@ -192,8 +192,22 @@ def test_blob_upload_stream_interrupted(container, binary_bytes):
     md5.update(binary_bytes.getbuffer())
     mk5_checksum = md5.hexdigest()
 
+    def _slow_chunks(stream, chunk_size=1024 * 1024, delay=0.2):
+        # Pace the upload with an explicit delay between chunks so the
+        # os.kill below reliably lands mid-write. Relying on real disk
+        # throughput alone is flaky: on a fast CI runner (e.g. tmpfs) the
+        # whole 10MB write+fsync+rename can complete within a few
+        # milliseconds, before the parent process even issues the kill.
+        data = stream.read(chunk_size)
+        while data:
+            yield data
+            time.sleep(delay)
+            data = stream.read(chunk_size)
+
     def _upload():
-        container.upload_blob(filename=binary_bytes, blob_name=BLOB_NAME)
+        container.upload_blob(
+            filename=_slow_chunks(binary_bytes), blob_name=BLOB_NAME
+        )
 
     # Python 3.14 changed the default multiprocessing start method on Linux
     # from "fork" to "forkserver", which cannot pickle the local `_upload`
@@ -202,7 +216,7 @@ def test_blob_upload_stream_interrupted(container, binary_bytes):
     # skipped on Windows).
     p = mp.get_context("fork").Process(target=_upload)
     p.start()
-    time.sleep(0.01)
+    time.sleep(0.3)
     os.kill(p.pid, 9)
     p.join()
 
