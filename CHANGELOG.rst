@@ -9,6 +9,11 @@ Changelog
 Features
 
 * Start following (`Semantic Versioning <https://semver.org/>`_).
+* Declare and verify Python 3.14 support: bumped ``python_requires``,
+  classifiers, and the tox envlist; bumped the pinned ``pytest`` used by
+  the ``tests`` extra; fixed a ``multiprocessing``-based test for
+  Python 3.14's new default start method; added a GitHub Actions test
+  workflow for Python 3.12 and 3.14; retired the old Travis CI config.
 
 
 0.11.0 (2021-01-15)

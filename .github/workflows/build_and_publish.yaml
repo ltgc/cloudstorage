@@ -3,5 +3,10 @@ on: workflow_dispatch
 
 jobs:
   build-and-publish:
-    uses: ltgc/stlr-devops/.github/workflows/build_and_publish_python_package.yaml@v3
+    uses: ltgc/stlr-devops/.github/workflows/build_and_publish_python_package.yaml@main
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      packages: read
     secrets: inherit
